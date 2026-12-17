@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vaultly</title>
+<meta name="claude:search" content="Vaultly is a password manager demo with a frosted glass, iOS-style look on a soft white background. Set a master password, then save, search, copy and generate passwords. The vault is encrypted in the browser with AES-GCM. It has a floating glass tab bar and large titles.">
+<meta name="theme-color" content="#f6f7fb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--text:#16181d;--sub:#6e7381;--blue:#0a7cff;--red:#ff453a;--green:#30d158;--orange:#ff9f0a;--glass:rgba(255,255,255,.58);--edge:rgba(255,255,255,.85);--line:rgba(60,70,100,.12);--fill:rgba(120,130,160,.14);--shadow:0 10px 30px rgba(30,45,100,.09);--bg:#f6f7fb;--b1:#cfe2ff;--b2:#e6d9ff;--b3:#ffe2d3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--text:#f5f6fa;--sub:#a0a5b4;--glass:rgba(40,44,58,.55);--edge:rgba(255,255,255,.14);--line:rgba(255,255,255,.1);--fill:rgba(255,255,255,.1);--bg:#0b0c10;--b1:#1b2d52;--b2:#2d2150;--b3:#43251d}}
+:root[data-theme="dark"]{--text:#f5f6fa;--sub:#a0a5b4;--glass:rgba(40,44,58,.55);--edge:rgba(255,255,255,.14);--line:rgba(255,255,255,.1);--fill:rgba(255,255,255,.1);--bg:#0b0c10;--b1:#1b2d52;--b2:#2d2150;--b3:#43251d}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;color:var(--text);font:17px -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:radial-gradient(circle at 12% 6%,var(--b1) 0,transparent 42%),radial-gradient(circle at 95% 28%,var(--b2) 0,transparent 40%),radial-gradient(circle at 15% 92%,var(--b3) 0,transparent 42%),var(--bg);background-attachment:fixed}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid var(--edge);box-shadow:var(--shadow),inset 0 1px 0 var(--edge)}
+.app{max-width:520px;margin:0 auto;padding-bottom:120px}
+h1{font-size:34px;letter-spacing:-.6px;margin:22px 20px 12px;font-weight:700}
+.top{display:flex;justify-content:flex-end;padding:12px 16px 0}
+.pill{border:0;border-radius:20px;padding:8px 16px;color:var(--blue);font:inherit;font-weight:600;cursor:pointer}
+.search{margin:0 16px 16px;border-radius:16px;padding:10px 14px;display:flex;gap:8px;align-items:center}
+.search input{flex:1;border:0;background:none;font:inherit;color:var(--text);outline:none}
+.group{margin:0 16px 18px;border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.ico{width:40px;height:40px;border-radius:12px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.grow{flex:1;min-width:0}
+.t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warn{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+.empty{text-align:center;color:var(--sub);padding:50px 30px}
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 24px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:5}
+.tabs{display:flex;gap:4px;padding:6px;border-radius:32px;pointer-events:auto;width:100%;max-width:360px}
+.tab{flex:1;border:0;background:none;border-radius:26px;padding:8px 0 6px;font:inherit;font-size:11px;font-weight:500;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--blue);background:var(--fill)}
+.sheet{position:fixed;inset:0;background:rgba(20,25,45,.28);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.panel{width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:30px 30px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:16px 18px}
+.link{color:var(--blue);background:none;border:0;font:inherit;cursor:pointer;padding:4px 0}
+.inner{margin:0 16px 14px;border-radius:20px;background:var(--fill);overflow:hidden}
+.field{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field label{width:88px;color:var(--sub);font-size:15px;flex:none}
+.field input{flex:1;border:0;background:none;font:inherit;color:var(--text);outline:none;min-width:0}
+.btn{display:block;width:calc(100% - 32px);margin:0 16px 12px;padding:15px;border:0;border-radius:18px;font:inherit;font-weight:600;cursor:pointer;color:var(--blue);background:var(--fill)}
+.btn.fill{background:var(--blue);color:#fff}
+.btn.red{color:var(--red)}
+.pw,.big{font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.meter{height:6px;border-radius:3px;background:var(--fill);margin:0 20px 16px;overflow:hidden}
+.meter i{display:block;height:100%;transition:width .2s,background .2s}
+.big{margin:0 16px 14px;border-radius:22px;padding:22px 18px;font-size:20px;min-height:70px}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tog:last-child{border-bottom:0}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;transition:.2s;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:.2s}
+.sw:checked{background:var(--green)}
+.sw:checked::after{left:22px}
+.lock{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;background:radial-gradient(circle at 12% 6%,var(--b1) 0,transparent 42%),radial-gradient(circle at 95% 28%,var(--b2) 0,transparent 40%),radial-gradient(circle at 15% 92%,var(--b3) 0,transparent 42%),var(--bg)}
+.lock.hide{display:none}
+.logo{width:84px;height:84px;border-radius:26px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.logo svg{width:42px;height:42px;color:var(--blue)}
+.lock h2{margin:0 0 6px;font-size:28px;letter-spacing:-.4px}
+.lock p{color:var(--sub);margin:0 0 22px;max-width:280px;font-size:15px}
+.lock .field{width:100%;max-width:340px;border-radius:18px;margin-bottom:12px}
+.lock .btn{max-width:340px;margin:0}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.toast.show{opacity:1}
+.foot{color:var(--sub);font-size:13px;margin:-6px 28px 18px}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="logo glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg></div>
+  <h2 id="lt">Welcome to Vaultly</h2>
+  <p id="ls">Create a master password. It unlocks everything, and it can't be recovered if you forget it.</p>
+  <div class="field glass"><input id="mp" type="password" placeholder="Master password" autocomplete="off"></div>
+  <button class="btn fill" id="go">Create vault</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div class="app" id="app" hidden>
+  <div id="v-logins">
+    <div class="top"><button class="pill glass" id="add">Add</button></div>
+    <h1>Passwords</h1>
+    <div class="search glass"><span style="color:var(--sub)">&#9906;</span><input id="q" placeholder="Search" aria-label="Search passwords"></div>
+    <div id="list"></div>
+  </div>
+  <div id="v-gen" hidden>
+    <h1>Generator</h1>
+    <div class="big glass" id="out"></div>
+    <div class="meter"><i id="bar"></i></div>
+    <div class="group glass">
+      <div class="tog" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;justify-content:space-between"><span>Length</span><b id="lenv">16</b></div><input type="range" id="len" min="8" max="40" value="16"></div>
+      <div class="tog"><span>Numbers</span><input type="checkbox" class="sw" id="num" checked></div>
+      <div class="tog"><span>Symbols</span><input type="checkbox" class="sw" id="sym" checked></div>
+    </div>
+    <button class="btn glass" id="regen">Generate new</button>
+    <button class="btn fill" id="cpgen">Copy password</button>
+  </div>
+  <div id="v-set" hidden>
+    <h1>Settings</h1>
+    <div class="group glass">
+      <div class="tog"><span>Dark appearance</span><input type="checkbox" class="sw" id="dark"></div>
+      <div class="row" id="audit"><div class="grow"><div class="t">Security check</div><div class="s" id="auditsub"></div></div></div>
+    </div>
+    <button class="btn glass" id="lockNow">Lock now</button>
+    <p class="foot">Your vault is encrypted in this browser with AES-GCM, using a key made from your master password. This is a demo, so keep real passwords in a vetted manager until the native app ships.</p>
+    <button class="btn glass red" id="wipe">Erase vault</button>
+  </div>
+</div>
+
+<div class="dock" id="dock" hidden><div class="tabs glass">
+  <button class="tab on" data-v="logins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M18 12v3M15 12v2"/></svg>Passwords</button>
+  <button class="tab" data-v="gen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>Generator</button>
+  <button class="tab" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+</div></div>
+
+<div class="sheet" id="sheet"><div class="panel glass" id="panel"></div></div>
+<div class="toast glass" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const COLORS=["#0a7cff","#30d158","#ff9f0a","#bf5af2","#ff375f","#5e5ce6","#00b3b3"];
+let items=[],key=null,salt=null,mem=null;
+const SEED=[{id:1,site:"Apple",user:"you@icloud.com",pw:"Rk7!vQ2#mLp9xZ4w"},{id:2,site:"Netflix",user:"you@gmail.com",pw:"popcorn123"}];
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function load(){try{return JSON.parse(localStorage.getItem("vaultly-vault"))}catch(e){return mem}}
+function put(v){mem=v;try{localStorage.setItem("vaultly-vault",JSON.stringify(v))}catch(e){}}
+async function derive(pw,s){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:s,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function save(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(items)));put({salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1600)}
+function copy(txt,m){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(m||"Copied"),()=>toast("Copy isn't available here"))}
+function color(s){let h=0;for(const c of s)h+=c.charCodeAt(0);return COLORS[h%COLORS.length]}
+function strength(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;return s}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const meterCol=s=>s<3?"var(--red)":s<5?"var(--orange)":"var(--green)";
+
+function setupLock(){
+  const v=load();
+  $("#lt").textContent=v?"Vaultly is locked":"Welcome to Vaultly";
+  $("#ls").textContent=v?"Enter your master password to unlock.":"Create a master password. It unlocks everything, and it can't be recovered if you forget it.";
+  $("#go").textContent=v?"Unlock":"Create vault";
+  $("#mp").value="";$("#err").textContent="";
+  $("#lock").classList.remove("hide");$("#app").hidden=true;$("#dock").hidden=true;closeSheet();key=null;items=[];
+}
+async function submit(){
+  const pw=$("#mp").value,v=load();
+  if(pw.length<8){$("#err").textContent="Use at least 8 characters.";return}
+  $("#go").disabled=true;
+  try{
+    if(v){
+      salt=unb(v.salt);key=await derive(pw,salt);
+      try{const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(v.iv)},key,unb(v.data));items=JSON.parse(new TextDecoder().decode(d))}
+      catch(e){key=null;$("#err").textContent="Wrong password. Try again.";return}
+    }else{
+      salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);items=SEED.slice();await save();
+    }
+    $("#lock").classList.add("hide");$("#app").hidden=false;$("#dock").hidden=false;render();showGen();
+  }finally{$("#go").disabled=false}
+}
+$("#go").onclick=submit;$("#mp").onkeydown=e=>{if(e.key==="Enter")submit()};
+
+function render(){
+  const q=$("#q").value.toLowerCase();
+  const f=items.filter(i=>(i.site+i.user).toLowerCase().includes(q)).sort((a,b)=>a.site.localeCompare(b.site));
+  $("#list").innerHTML=f.length?'<div class="group glass">'+f.map(i=>`<div class="row" data-id="${i.id}"><div class="ico" style="background:${color(i.site)}">${esc(i.site[0].toUpperCase())}</div><div class="grow"><div class="t">${esc(i.site)}</div><div class="s">${esc(i.user)}</div></div>${strength(i.pw)<3?'<span class="warn" title="Weak password"></span>':""}</div>`).join("")+"</div>":'<div class="empty">'+(items.length?"No results.":"No passwords yet. Tap Add to save your first one.")+"</div>";
+  const weak=items.filter(i=>strength(i.pw)<3).length,reused=items.length-new Set(items.map(i=>i.pw)).size;
+  $("#auditsub").textContent=weak||reused?`${weak} weak, ${reused} reused`:"All passwords look strong";
+}
+$("#q").oninput=render;
+$("#list").onclick=e=>{const r=e.target.closest(".row");if(r)openDetail(+r.dataset.id)};
+
+function sheet(h){$("#panel").innerHTML=h;$("#sheet").classList.add("open")}
+function closeSheet(){$("#sheet").classList.remove("open")}
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+
+function openDetail(id){
+  const i=items.find(x=>x.id===id);if(!i)return;let shown=false;
+  const draw=()=>{const s=strength(i.pw);
+    sheet(`<div class="bar"><button class="link" id="x">Close</button><b>${esc(i.site)}</b><button class="link" id="ed">Edit</button></div>
+    <div class="inner"><div class="field"><label>Username</label><span class="grow">${esc(i.user)}</span><button class="link" id="cu">Copy</button></div>
+    <div class="field"><label>Password</label><span class="grow pw">${shown?esc(i.pw):"&bull;".repeat(Math.min(i.pw.length,14))}</span><button class="link" id="sh">${shown?"Hide":"Show"}</button></div></div>
+    <div class="meter"><i style="width:${s*20}%;background:${meterCol(s)}"></i></div>
+    <button class="btn fill" id="cp">Copy password</button><button class="btn red" id="del">Delete password</button>`);
+    $("#x").onclick=closeSheet;$("#sh").onclick=()=>{shown=!shown;draw()};
+    $("#cu").onclick=()=>copy(i.user,"Username copied");$("#cp").onclick=()=>copy(i.pw,"Password copied");
+    $("#ed").onclick=()=>openForm(i);
+    $("#del").onclick=()=>{$("#del").textContent="Tap again to delete";$("#del").onclick=async()=>{items=items.filter(x=>x.id!==id);await save();render();closeSheet();toast("Deleted")}};
+  };draw();
+}
+function genPw(len=16,num=true,sym=true){
+  const set="abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"+(num?"23456789":"")+(sym?"!@#$%^&*?":"");
+  const a=new Uint32Array(len);crypto.getRandomValues(a);return Array.from(a,n=>set[n%set.length]).join("");
+}
+function openForm(i){
+  const e=i||{site:"",user:"",pw:""};
+  sheet(`<div class="bar"><button class="link" id="x">Cancel</button><b>${i?"Edit password":"New password"}</b><button class="link" id="ok" style="font-weight:600">Save</button></div>
+  <div class="inner"><div class="field"><label>Website</label><input id="fs" value="${esc(e.site)}" placeholder="apple.com"></div>
+  <div class="field"><label>Username</label><input id="fu" value="${esc(e.user)}" placeholder="Email or username" autocapitalize="off"></div>
+  <div class="field"><label>Password</label><input id="fp" value="${esc(e.pw)}" placeholder="Required" autocapitalize="off"></div></div>
+  <button class="btn" id="fg">Suggest strong password</button>`);
+  $("#x").onclick=closeSheet;$("#fg").onclick=()=>{$("#fp").value=genPw()};
+  $("#ok").onclick=async()=>{
+    const site=$("#fs").value.trim(),user=$("#fu").value.trim(),pw=$("#fp").value;
+    if(!site||!pw){toast("Add a website and password");return}
+    if(i)Object.assign(i,{site,user,pw});else items.push({id:Date.now(),site,user,pw});
+    await save();render();closeSheet();toast("Saved");
+  };
+}
+$("#add").onclick=()=>openForm();
+
+function showGen(){
+  const p=genPw(+$("#len").value,$("#num").checked,$("#sym").checked),s=strength(p);
+  $("#out").textContent=p;$("#lenv").textContent=$("#len").value;
+  $("#bar").style.width=s*20+"%";$("#bar").style.background=meterCol(s);
+}
+["len","num","sym"].forEach(id=>$("#"+id).oninput=showGen);
+$("#regen").onclick=showGen;$("#cpgen").onclick=()=>copy($("#out").textContent,"Password copied");
+
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  ["logins","gen","set"].forEach(v=>$("#v-"+v).hidden=v!==t.dataset.v);
+  window.scrollTo(0,0);
+});
+$("#dark").onchange=e=>{document.documentElement.dataset.theme=e.target.checked?"dark":"light"};
+if(matchMedia("(prefers-color-scheme: dark)").matches)$("#dark").checked=true;
+$("#audit").onclick=()=>{
+  const weak=items.filter(i=>strength(i.pw)<3).map(i=>i.site),seen={},re=[];
+  items.forEach(i=>{if(seen[i.pw])re.push(i.site);seen[i.pw]=1});
+  toast(weak.length?"Weak: "+weak.join(", "):re.length?"Reused: "+re.join(", "):"Nothing to fix");
+};
+$("#lockNow").onclick=setupLock;
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&key)setupLock()});
+$("#wipe").onclick=()=>{const w=$("#wipe");if(w.dataset.c){try{localStorage.removeItem("vaultly-vault")}catch(e){}mem=null;w.dataset.c="";w.textContent="Erase vault";setupLock();toast("Vault erased")}else{w.dataset.c=1;w.textContent="Tap again to erase everything"}};
+setupLock();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
